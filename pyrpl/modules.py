@@ -26,7 +26,7 @@ import logging
 import string
 import numpy as np
 from collections import OrderedDict
-from qtpy import QtCore
+from ._qt_compat import QtCore
 
 
 class SignalLauncher(QtCore.QObject):
