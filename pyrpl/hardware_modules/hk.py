@@ -1,6 +1,9 @@
 from ..attributes import IntRegister, SelectRegister, IORegister, BoolProperty
 from ..modules import HardwareModule
-from ..widgets.module_widgets.hk_widget import HkWidget
+try:
+    from ..widgets.module_widgets.hk_widget import HkWidget
+except ImportError:
+    HkWidget = None
 
 
 class ExpansionDirection(BoolProperty):

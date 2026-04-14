@@ -13,7 +13,10 @@ from ...attributes import (
     BoolProperty,
     SelectProperty,
 )
-from ...widgets.module_widgets import IirWidget
+try:
+    from ...widgets.module_widgets import IirWidget
+except ImportError:
+    IirWidget = None
 from ...modules import SignalLauncher
 
 import numpy as np

@@ -147,7 +147,10 @@ import logging
 import os
 from ._qt_compat import QtWidgets, HAS_QT
 
-from .widgets.pyrpl_widget import PyrplWidget
+try:
+    from .widgets.pyrpl_widget import PyrplWidget
+except ImportError:
+    PyrplWidget = None
 from .memory import MemoryTree
 from .redpitaya import RedPitaya
 from . import pyrpl_utils

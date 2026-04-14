@@ -37,7 +37,10 @@ from ..attributes import (
     FloatProperty,
 )
 from ..modules import HardwareModule, SignalModule
-from ..widgets.module_widgets import AsgWidget
+try:
+    from ..widgets.module_widgets import AsgWidget
+except ImportError:
+    AsgWidget = None
 from . import all_output_directs, dsp_addr_base
 
 

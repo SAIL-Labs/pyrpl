@@ -7,7 +7,10 @@ from ..attributes import (
 )
 from ..memory import MemoryTree
 from ..modules import Module
-from ..widgets.module_widgets.curve_viewer_widget import CurveViewerWidget
+try:
+    from ..widgets.module_widgets.curve_viewer_widget import CurveViewerWidget
+except ImportError:
+    CurveViewerWidget = None
 from ..curvedb import CurveDB
 
 logger = logging.getLogger(name=__name__)

@@ -1,5 +1,8 @@
 from . import DspModule
-from ..widgets.module_widgets import PwmWidget
+try:
+    from ..widgets.module_widgets import PwmWidget
+except ImportError:
+    PwmWidget = None
 from ..errors import ExpectedPyrplError
 
 

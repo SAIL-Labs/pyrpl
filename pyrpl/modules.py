@@ -16,7 +16,10 @@ file.
 """
 
 from .attributes import BaseAttribute, ModuleAttribute
-from .widgets.module_widgets import ModuleWidget
+try:
+    from .widgets.module_widgets import ModuleWidget
+except ImportError:
+    ModuleWidget = None
 from .curvedb import CurveDB
 from .pyrpl_utils import unique_list, DuplicateFilter
 

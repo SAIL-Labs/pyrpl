@@ -207,7 +207,10 @@ from ..attributes import (
     FilterProperty,
     GainRegister,
 )
-from ..widgets.module_widgets import IqWidget
+try:
+    from ..widgets.module_widgets import IqWidget
+except ImportError:
+    IqWidget = None
 from ..pyrpl_utils import sorted_dict
 
 from . import FilterModule

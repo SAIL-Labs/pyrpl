@@ -25,7 +25,10 @@ from .pyrpl_utils import (
 )
 from .memory import MemoryTree
 from .errors import ExpectedPyrplError
-from .widgets.startup_widget import HostnameSelectorWidget
+try:
+    from .widgets.startup_widget import HostnameSelectorWidget
+except ImportError:
+    HostnameSelectorWidget = None
 
 import logging
 import os

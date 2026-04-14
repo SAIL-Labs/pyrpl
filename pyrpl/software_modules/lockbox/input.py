@@ -9,7 +9,10 @@ from ...attributes import (
     FilterProperty,
     FrequencyRegister,
 )
-from ...widgets.module_widgets import LockboxInputWidget
+try:
+    from ...widgets.module_widgets import LockboxInputWidget
+except ImportError:
+    LockboxInputWidget = None
 from ...hardware_modules.dsp import DSP_INPUTS, InputSelectProperty
 from ...pyrpl_utils import time, recursive_getattr
 from ...module_attributes import ModuleProperty

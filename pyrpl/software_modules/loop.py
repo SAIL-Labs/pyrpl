@@ -3,7 +3,10 @@ Defines a number of Loop modules to be used to perform periodically a task
 """
 
 import numpy as np
-import pyqtgraph as pg
+try:
+    import pyqtgraph as pg
+except ImportError:
+    pg = None
 from ..modules import Module
 from ..pyrpl_utils import time
 from .._qt_compat import QtCore

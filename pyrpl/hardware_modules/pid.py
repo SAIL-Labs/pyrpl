@@ -150,7 +150,10 @@ from ..attributes import (
 from .dsp import PauseRegister
 from ..modules import SignalLauncher
 from . import FilterModule
-from ..widgets.module_widgets import PidWidget
+try:
+    from ..widgets.module_widgets import PidWidget
+except ImportError:
+    PidWidget = None
 from ..pyrpl_utils import sorted_dict
 
 

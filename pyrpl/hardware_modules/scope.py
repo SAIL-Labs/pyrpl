@@ -132,7 +132,10 @@ from ..pyrpl_utils import sorted_dict
 from ..attributes import *
 from ..modules import HardwareModule
 from ..pyrpl_utils import time
-from ..widgets.module_widgets import ScopeWidget
+try:
+    from ..widgets.module_widgets import ScopeWidget
+except ImportError:
+    ScopeWidget = None
 
 logger = logging.getLogger(name=__name__)
 
