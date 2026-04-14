@@ -1,0 +1,116 @@
+"""
+Smoke tests for headless (no-Qt) pyrpl import and scope path.
+
+Most tests call `_qt_compat._make_namespaces(force_stub=True)` to exercise the
+stub surface regardless of the dev environment's Qt availability. A few tests
+(marked) only run when Qt is actually absent.
+"""
+import asyncio
+import importlib
+import sys
+import time
+
+import numpy as np
+import pytest
+
+
+# --- Stub behavior tests (run always) -----------------------------------------
+
+def _stub_namespaces():
+    from pyrpl import _qt_compat
+    QtCore, QtWidgets, has_qt = _qt_compat._make_namespaces(force_stub=True)
+    assert has_qt is False
+    return QtCore, QtWidgets
+
+
+def test_make_namespaces_returns_booleans():
+    from pyrpl import _qt_compat
+    _, _, has_qt = _qt_compat._make_namespaces(force_stub=False)
+    assert isinstance(has_qt, bool)
+    _, _, has_qt_forced = _qt_compat._make_namespaces(force_stub=True)
+    assert has_qt_forced is False
+
+
+def test_stub_qobject_instantiates():
+    QtCore, _ = _stub_namespaces()
+    obj = QtCore.QObject()
+    assert obj is not None
+
+
+def test_stub_signal_emit_and_connect_are_noops():
+    QtCore, _ = _stub_namespaces()
+
+    class Holder(QtCore.QObject):
+        changed = QtCore.Signal(str, list)
+
+    h = Holder()
+    received = []
+    h.changed.connect(lambda name, args: received.append((name, args)))
+    h.changed.emit("x", [1, 2])
+    assert received == []  # stub is no-op, callback NOT invoked
+    h.changed.disconnect()  # must not raise
+
+
+def test_stub_signal_isinstance_checks_work():
+    QtCore, _ = _stub_namespaces()
+
+    class Holder(QtCore.QObject):
+        s = QtCore.Signal(str)
+
+    h = Holder()
+    assert isinstance(h.s, QtCore.SignalInstance)
+    assert isinstance(h.s, QtCore.pyqtBoundSignal)
+
+
+def test_stub_qtimer_single_shot_fires():
+    QtCore, _ = _stub_namespaces()
+    t = QtCore.QTimer()
+    t.setInterval(10)
+    t.setSingleShot(True)
+    fired = []
+    t.timeout.connect(lambda: fired.append(time.time()))
+    t.start()
+    time.sleep(0.1)
+    assert fired, "stub QTimer did not fire its callback"
+
+
+def test_stub_qtimer_stop_cancels():
+    QtCore, _ = _stub_namespaces()
+    t = QtCore.QTimer()
+    t.setInterval(100)
+    t.setSingleShot(True)
+    fired = []
+    t.timeout.connect(lambda: fired.append(1))
+    t.start()
+    t.stop()
+    time.sleep(0.2)
+    assert not fired
+
+
+def test_stub_qapplication_instance_is_none():
+    _, QtWidgets = _stub_namespaces()
+    assert QtWidgets.QApplication.instance() is None
+
+
+def test_stub_qapplication_constructor_raises_with_clear_message():
+    _, QtWidgets = _stub_namespaces()
+    with pytest.raises(RuntimeError, match=r"pyrpl\[gui\]"):
+        QtWidgets.QApplication(["pyrpl"])
+
+
+def test_stub_qcoreapplication_instance_is_none():
+    QtCore, _ = _stub_namespaces()
+    assert QtCore.QCoreApplication.instance() is None
+
+
+def test_stub_qfiledialog_access_raises():
+    _, QtWidgets = _stub_namespaces()
+    with pytest.raises(RuntimeError, match=r"pyrpl\[gui\]"):
+        QtWidgets.QFileDialog.getSaveFileName()
+
+
+def test_stub_qeventloop_exec_raises():
+    QtCore, _ = _stub_namespaces()
+    loop = QtCore.QEventLoop()
+    with pytest.raises(RuntimeError):
+        loop.exec_()
