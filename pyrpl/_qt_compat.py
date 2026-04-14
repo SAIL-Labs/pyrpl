@@ -47,6 +47,14 @@ class _StubSignalInstance:
     def disconnect(self, *args, **kwargs):
         self._slots.clear()
 
+    def __call__(self, *args, **kwargs):
+        # Qt allows `signal_a.connect(signal_b)` which re-emits signal_b when
+        # signal_a fires. Our stub implements this by making bound signals
+        # callable — call dispatches to emit (which is a no-op in headless
+        # mode). Without this, connecting a QTimer.timeout to another Signal
+        # raises TypeError on every tick.
+        return self.emit(*args, **kwargs)
+
 
 class _StubSignal:
     """
@@ -110,6 +118,10 @@ class _StubQTimer:
     def setInterval(self, ms: int):
         self._interval_s = max(0, int(ms)) / 1000.0
 
+    def interval(self) -> int:
+        """Return the interval in milliseconds (inverse of setInterval)."""
+        return int(self._interval_s * 1000)
+
     def setSingleShot(self, flag: bool):
         self._single_shot = bool(flag)
 
@@ -133,6 +145,20 @@ class _StubQTimer:
         self.timeout.fire()
         if not self._single_shot:
             self.start()
+
+    @classmethod
+    def singleShot(cls, ms: int, callback):
+        """
+        Qt's QTimer.singleShot convenience: invoke `callback` once after `ms`
+        milliseconds. Returns the timer so the caller can hold a reference
+        (though Qt's version is fire-and-forget).
+        """
+        t = cls()
+        t.setInterval(ms)
+        t.setSingleShot(True)
+        t.timeout.connect(callback)
+        t.start()
+        return t
 
 
 class _StubQEventLoop:

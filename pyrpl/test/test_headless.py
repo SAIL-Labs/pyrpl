@@ -224,3 +224,43 @@ def test_scope_single_returns_array_in_headless_mode(headless_async_utils):
     assert isinstance(got, np.ndarray)
     assert got.shape == (2, 16384)
     np.testing.assert_array_equal(got, expected)
+
+
+# --- Additional stub coverage (from final review feedback) --------------------
+
+def test_stub_signal_instance_is_callable():
+    """Qt allows signal_a.connect(signal_b) — the slot is another signal.
+    _StubSignalInstance must be callable so this doesn't raise at fire time."""
+    QtCore, _ = _stub_namespaces()
+
+    class Holder(QtCore.QObject):
+        a = QtCore.Signal()
+        b = QtCore.Signal()
+
+    h = Holder()
+    # Must not raise:
+    h.a.connect(h.b)
+    h.a.emit()  # no-op but must not raise
+    # Direct call of the bound signal must also work:
+    h.b()
+    h.b(1, 2)
+
+
+def test_stub_qtimer_interval_roundtrips():
+    """setInterval(ms) / interval() round-trip."""
+    QtCore, _ = _stub_namespaces()
+    t = QtCore.QTimer()
+    t.setInterval(250)
+    assert t.interval() == 250
+    t.setInterval(0)
+    assert t.interval() == 0
+
+
+def test_stub_qtimer_singleshot_classmethod_fires():
+    """QTimer.singleShot(ms, callback) must fire the callback once."""
+    import threading
+
+    QtCore, _ = _stub_namespaces()
+    fired = threading.Event()
+    QtCore.QTimer.singleShot(10, fired.set)
+    assert fired.wait(0.5), "stub QTimer.singleShot did not fire"
