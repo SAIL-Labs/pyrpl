@@ -16,23 +16,45 @@ behind the scene, and they are coded in this file.
 
 from __future__ import division
 from .pyrpl_utils import recursive_getattr, recursive_setattr
-from .widgets.attribute_widgets import (
-    BoolAttributeWidget,
-    FloatAttributeWidget,
-    FilterAttributeWidget,
-    IntAttributeWidget,
-    SelectAttributeWidget,
-    StringAttributeWidget,
-    BoolIgnoreAttributeWidget,
-    TextAttributeWidget,
-    CurveAttributeWidget,
-    DataAttributeWidget,
-    CurveSelectAttributeWidget,
-    LedAttributeWidget,
-    PlotAttributeWidget,
-    BasePropertyListPropertyWidget,
-    ComplexAttributeWidget,
-)
+# Widget classes are referenced as class-level _widget_class attributes on
+# specific Property/Register subclasses. They are only instantiated by
+# _create_widget(), which already handles the _widget_class=None case
+# gracefully (logs a warning, returns None). Wrapping the import lets pyrpl
+# import in headless mode (no Qt installed); GUI users see no change.
+try:
+    from .widgets.attribute_widgets import (
+        BoolAttributeWidget,
+        FloatAttributeWidget,
+        FilterAttributeWidget,
+        IntAttributeWidget,
+        SelectAttributeWidget,
+        StringAttributeWidget,
+        BoolIgnoreAttributeWidget,
+        TextAttributeWidget,
+        CurveAttributeWidget,
+        DataAttributeWidget,
+        CurveSelectAttributeWidget,
+        LedAttributeWidget,
+        PlotAttributeWidget,
+        BasePropertyListPropertyWidget,
+        ComplexAttributeWidget,
+    )
+except ImportError:
+    BoolAttributeWidget = None
+    FloatAttributeWidget = None
+    FilterAttributeWidget = None
+    IntAttributeWidget = None
+    SelectAttributeWidget = None
+    StringAttributeWidget = None
+    BoolIgnoreAttributeWidget = None
+    TextAttributeWidget = None
+    CurveAttributeWidget = None
+    DataAttributeWidget = None
+    CurveSelectAttributeWidget = None
+    LedAttributeWidget = None
+    PlotAttributeWidget = None
+    BasePropertyListPropertyWidget = None
+    ComplexAttributeWidget = None
 
 from .curvedb import CurveDB
 from collections import OrderedDict
