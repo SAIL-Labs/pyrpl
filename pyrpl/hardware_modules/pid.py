@@ -139,7 +139,7 @@ do what they are supposed to.
 """
 
 import numpy as np
-from qtpy import QtCore
+from .._qt_compat import QtCore
 from ..attributes import (
     FloatProperty,
     BoolRegister,

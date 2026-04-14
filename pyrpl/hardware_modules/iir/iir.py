@@ -17,7 +17,7 @@ from ...widgets.module_widgets import IirWidget
 from ...modules import SignalLauncher
 
 import numpy as np
-from qtpy import QtCore
+from ..._qt_compat import QtCore
 # from scipy.signal import freqz
 
 
