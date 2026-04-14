@@ -1,6 +1,6 @@
 from __future__ import division
 from collections import OrderedDict
-from qtpy import QtCore
+from ..._qt_compat import QtCore
 import logging
 from ...modules import SignalLauncher
 from ...module_attributes import ModuleListProperty

@@ -6,7 +6,7 @@ import numpy as np
 import pyqtgraph as pg
 from ..modules import Module
 from ..pyrpl_utils import time
-from qtpy import QtCore
+from .._qt_compat import QtCore
 
 
 class Loop(Module):

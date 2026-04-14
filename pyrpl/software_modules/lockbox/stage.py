@@ -4,7 +4,7 @@ from ...attributes import FloatProperty, BoolProperty, StringProperty
 from ...module_attributes import *
 from ...hardware_modules import InputSelectProperty
 from ...widgets.module_widgets import LockboxStageWidget, StageOutputWidget
-from qtpy import QtCore
+from ..._qt_compat import QtCore
 from pyrpl.async_utils import sleep_async, ensure_future, wait
 
 
