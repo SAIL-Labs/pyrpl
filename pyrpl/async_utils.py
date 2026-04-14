@@ -35,28 +35,31 @@ the background loop
 """
 
 import logging
-from qtpy import QtWidgets, QtCore
+from ._qt_compat import QtWidgets, QtCore, HAS_QT
 import asyncio
 from asyncio import TimeoutError, futures, coroutines
 from asyncio.tasks import __sleep0, _wait
 from pyrpl_utils import isnotebook
-import qasync
 import math
 import concurrent.futures
 
 logger = logging.getLogger(name=__name__)
 
 
-APP = QtWidgets.QApplication.instance()
-if APP is None:
-    # logger.debug('Creating new QApplication instance "pyrpl"')
-    APP = QtWidgets.QApplication(["pyrpl"])
-
-LOOP = qasync.QEventLoop(already_running=False)  # Since tasks scheduled in this loop seem to
-# fall in the standard QEventLoop, and we never explicitly ask to run this
-# loop, it might seem useless to send all tasks to LOOP, however, a task
-# scheduled in the default loop seem to never get executed with IPython
-# kernel integration.
+if HAS_QT:
+    APP = QtWidgets.QApplication.instance()
+    if APP is None:
+        # logger.debug('Creating new QApplication instance "pyrpl"')
+        APP = QtWidgets.QApplication(["pyrpl"])
+    import qasync
+    LOOP = qasync.QEventLoop(already_running=False)
+    # Historically we route tasks through LOOP rather than the default asyncio
+    # loop because IPython's Qt integration wouldn't execute them otherwise.
+else:
+    APP = None
+    # Headless mode: no Qt, no qasync. A fresh asyncio loop is sufficient
+    # because there's no IPython/Qt kernel integration to worry about.
+    LOOP = asyncio.new_event_loop()
 
 FIRST_COMPLETED = concurrent.futures.FIRST_COMPLETED
 FIRST_EXCEPTION = concurrent.futures.FIRST_EXCEPTION
@@ -65,7 +68,7 @@ ALL_COMPLETED = concurrent.futures.ALL_COMPLETED
 
 INTERACTIVE = isnotebook()  # True if we are in an interactive IPython session
 
-if INTERACTIVE:
+if INTERACTIVE and HAS_QT:
     from IPython import get_ipython
 
     IPYTHON = get_ipython()
@@ -137,7 +140,28 @@ async def asyncio_wait(fs, *, timeout=None, return_when=ALL_COMPLETED):
     return await _wait(fs, timeout, return_when, LOOP)
 
 
+def _wait_headless(future, timeout):
+    """
+    Pure-asyncio blocking wait for `future`, used when Qt is absent.
+    Runs the pyrpl LOOP until the future completes or timeout expires.
+    """
+    if asyncio.iscoroutine(future):
+        future = asyncio.ensure_future(future, loop=LOOP)
+
+    if timeout is None:
+        LOOP.run_until_complete(future)
+    else:
+        try:
+            LOOP.run_until_complete(asyncio.wait_for(future, timeout))
+        except asyncio.TimeoutError:
+            raise TimeoutError("Timeout exceeded")
+
+    return future.result()
+
+
 def wait(future, timeout=None):
+    if not HAS_QT:
+        return _wait_headless(future, timeout)
     if INTERACTIVE:
         """
            This function is used to turn async coroutines into blocking functions:

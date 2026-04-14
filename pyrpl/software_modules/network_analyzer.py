@@ -15,7 +15,10 @@ from ..attributes import (
 from ..hardware_modules import all_output_directs, InputSelectProperty
 from ..modules import SignalModule
 from ..acquisition_module import AcquisitionModule
-from ..widgets.module_widgets import NaWidget
+try:
+    from ..widgets.module_widgets import NaWidget
+except ImportError:
+    NaWidget = None
 from ..hardware_modules.iq import Iq
 
 # timeit.default_timer() is THE precise timer to use (microsecond precise vs

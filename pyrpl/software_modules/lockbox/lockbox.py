@@ -1,16 +1,22 @@
 from __future__ import division
 from collections import OrderedDict
-from qtpy import QtCore
+from ..._qt_compat import QtCore
 import logging
 from ...modules import SignalLauncher
 from ...module_attributes import ModuleListProperty
 from .input import *
 from .output import *
-from ...widgets.module_widgets import LockboxWidget
+try:
+    from ...widgets.module_widgets import LockboxWidget
+except ImportError:
+    LockboxWidget = None
 from ...pyrpl_utils import all_subclasses
 from .stage import Stage
 from . import LockboxModule, LockboxModuleDictProperty
-from ...widgets.module_widgets.lockbox_widget import LockboxSequenceWidget
+try:
+    from ...widgets.module_widgets.lockbox_widget import LockboxSequenceWidget
+except ImportError:
+    LockboxSequenceWidget = None
 from pyrpl.async_utils import wait, sleep_async, ensure_future, Event
 
 

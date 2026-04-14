@@ -1,4 +1,4 @@
-from qtpy import QtCore
+from ..._qt_compat import QtCore
 from pyrpl.software_modules.lockbox import *
 from pyrpl.async_utils import sleep_async
 

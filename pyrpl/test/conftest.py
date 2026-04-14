@@ -15,6 +15,11 @@ logger = logging.getLogger(name=__name__)
 _source_config_file = "nosetests_source.yml"
 _require_full_pyrpl = False
 
+# True when only hardware-free tests are collected (currently: test_headless.py).
+# When True, hardware_session / pyrpl_session_sanity short-circuit so pytest can
+# run in environments without a Red Pitaya.
+_skip_hardware = False
+
 # A container to standardize what the fixture returns
 # rp is always present; pyrpl is None if running in light mode
 HardwareSession = namedtuple("HardwareSession", ["rp", "pyrpl", "read_time", "write_time"])
@@ -49,6 +54,13 @@ def pytest_collection_modifyitems(session, config, items):
         elif test_file == "test_lockbox.py":
             found_lockbox = True
 
+    # Detect headless-only runs: if every collected test file is in the
+    # hardware-free allowlist, skip hardware bring-up.
+    global _skip_hardware
+    hardware_free_files = {"test_headless.py"}
+    collected_files = {item.fspath.basename for item in items}
+    _skip_hardware = bool(collected_files) and collected_files.issubset(hardware_free_files)
+
     _require_full_pyrpl = found_heavy_test
 
     # Config selection logic
@@ -57,7 +69,10 @@ def pytest_collection_modifyitems(session, config, items):
     elif found_lockbox:
         _source_config_file = "nosetests_source_lockbox.yml"
 
-    mode = "FULL PYRPL APP" if _require_full_pyrpl else "LIGHT REDPITAYA DRIVER"
+    if _skip_hardware:
+        mode = "HEADLESS (NO HARDWARE)"
+    else:
+        mode = "FULL PYRPL APP" if _require_full_pyrpl else "LIGHT REDPITAYA DRIVER"
     logger.info(f"Test Collection Complete. Mode: {mode}")
 
 
@@ -101,6 +116,11 @@ def hardware_session():
     Creates either a full Pyrpl instance OR just a RedPitaya instance
     depending on the test requirements.
     """
+    if _skip_hardware:
+        logger.info("Skipping hardware_session (headless-only test run)")
+        yield HardwareSession(rp=None, pyrpl=None, read_time=0.0, write_time=0.0)
+        return
+
     pyrpl_obj = None
     rp_obj = None
     tmp_file = "nosetests_config.yml"
@@ -181,6 +201,10 @@ def pyrpl_session_sanity(hardware_session):
     Global hardware sanity check.
     Runs exactly once per pytest session, no matter what tests are selected.
     """
+
+    if _skip_hardware:
+        logger.info("Skipping pyrpl_session_sanity (headless-only test run)")
+        return
 
     logger.info("Running session sanity checks...")
 

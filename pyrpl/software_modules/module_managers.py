@@ -49,15 +49,24 @@ starting from the end of the list) is returned by the module manager:
 """
 
 import logging
-from ..widgets.module_widgets import (
-    ModuleManagerWidget,
-    AsgManagerWidget,
-    PidManagerWidget,
-    IqManagerWidget,
-    ScopeManagerWidget,
-    IirManagerWidget,
-    PwmManagerWidget,
-)
+try:
+    from ..widgets.module_widgets import (
+        ModuleManagerWidget,
+        AsgManagerWidget,
+        PidManagerWidget,
+        IqManagerWidget,
+        ScopeManagerWidget,
+        IirManagerWidget,
+        PwmManagerWidget,
+    )
+except ImportError:
+    ModuleManagerWidget = None
+    AsgManagerWidget = None
+    PidManagerWidget = None
+    IqManagerWidget = None
+    ScopeManagerWidget = None
+    IirManagerWidget = None
+    PwmManagerWidget = None
 from ..modules import Module
 
 logger = logging.getLogger(name=__name__)

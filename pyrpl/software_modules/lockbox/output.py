@@ -15,7 +15,10 @@ from ...curvedb import CurveDB
 
 from ...hardware_modules.asg import Asg1
 from ...hardware_modules.pid import Pid
-from ...widgets.module_widgets import OutputSignalWidget
+try:
+    from ...widgets.module_widgets import OutputSignalWidget
+except ImportError:
+    OutputSignalWidget = None
 
 
 class AdditionalFilterAttribute(FilterProperty):

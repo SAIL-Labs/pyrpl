@@ -2,7 +2,10 @@ import logging
 from ..attributes import SelectProperty, StringProperty, TextProperty
 from ..memory import MemoryTree
 from ..modules import Module
-from ..widgets.module_widgets.pyrpl_config_widget import PyrplConfigWidget
+try:
+    from ..widgets.module_widgets.pyrpl_config_widget import PyrplConfigWidget
+except ImportError:
+    PyrplConfigWidget = None
 
 logger = logging.getLogger(name=__name__)
 

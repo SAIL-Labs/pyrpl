@@ -27,7 +27,7 @@ except AttributeError:
 # set up loggers
 import logging
 from pyrpl_utils import isnotebook
-from qtpy import QtCore, QtWidgets
+from ._qt_compat import QtCore, QtWidgets, HAS_QT
 from .pyrpl_utils import setloglevel
 from .directories import (
     user_dir,
@@ -47,18 +47,21 @@ logger.setLevel(logging.INFO)
 
 INTERACTIVE = isnotebook()  # True if we are in an interactive IPython session
 
-if INTERACTIVE:
+if INTERACTIVE and HAS_QT:
     from IPython import get_ipython
 
     IPYTHON = get_ipython()
     IPYTHON.run_line_magic("gui", "qt")
 
-# get QApplication instance
+# get QApplication instance (only in GUI mode)
 
-APP = QtWidgets.QApplication.instance()
-if APP is None:
-    logger.debug('Creating new QApplication instance "pyrpl"')
-    APP = QtWidgets.QApplication(["pyrpl"])
+if HAS_QT:
+    APP = QtWidgets.QApplication.instance()
+    if APP is None:
+        logger.debug('Creating new QApplication instance "pyrpl"')
+        APP = QtWidgets.QApplication(["pyrpl"])
+else:
+    APP = None
 
 # get user directories
 

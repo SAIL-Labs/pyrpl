@@ -3,8 +3,12 @@ from . import LockboxModule
 from ...attributes import FloatProperty, BoolProperty, StringProperty
 from ...module_attributes import *
 from ...hardware_modules import InputSelectProperty
-from ...widgets.module_widgets import LockboxStageWidget, StageOutputWidget
-from qtpy import QtCore
+try:
+    from ...widgets.module_widgets import LockboxStageWidget, StageOutputWidget
+except ImportError:
+    LockboxStageWidget = None
+    StageOutputWidget = None
+from ..._qt_compat import QtCore
 from pyrpl.async_utils import sleep_async, ensure_future, wait
 
 

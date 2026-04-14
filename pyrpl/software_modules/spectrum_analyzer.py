@@ -115,7 +115,10 @@ from ..module_attributes import *
 from ..hardware_modules import Scope
 from ..hardware_modules.dsp import all_inputs, InputSelectProperty
 from ..acquisition_module import AcquisitionModule
-from ..widgets.module_widgets import SpecAnWidget
+try:
+    from ..widgets.module_widgets import SpecAnWidget
+except ImportError:
+    SpecAnWidget = None
 import sys
 # import scipy.signal as sig
 # import scipy.fftpack as fft

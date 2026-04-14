@@ -139,7 +139,7 @@ do what they are supposed to.
 """
 
 import numpy as np
-from qtpy import QtCore
+from .._qt_compat import QtCore
 from ..attributes import (
     FloatProperty,
     BoolRegister,
@@ -150,7 +150,10 @@ from ..attributes import (
 from .dsp import PauseRegister
 from ..modules import SignalLauncher
 from . import FilterModule
-from ..widgets.module_widgets import PidWidget
+try:
+    from ..widgets.module_widgets import PidWidget
+except ImportError:
+    PidWidget = None
 from ..pyrpl_utils import sorted_dict
 
 

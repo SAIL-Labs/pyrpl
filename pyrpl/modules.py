@@ -16,7 +16,10 @@ file.
 """
 
 from .attributes import BaseAttribute, ModuleAttribute
-from .widgets.module_widgets import ModuleWidget
+try:
+    from .widgets.module_widgets import ModuleWidget
+except ImportError:
+    ModuleWidget = None
 from .curvedb import CurveDB
 from .pyrpl_utils import unique_list, DuplicateFilter
 
@@ -26,7 +29,7 @@ import logging
 import string
 import numpy as np
 from collections import OrderedDict
-from qtpy import QtCore
+from ._qt_compat import QtCore
 
 
 class SignalLauncher(QtCore.QObject):
