@@ -145,17 +145,7 @@ from __future__ import print_function
 
 import logging
 import os
-from qtpy import QtWidgets, API_NAME
-
-if API_NAME is None:
-    raise RuntimeError(
-        "No Qt binding found.\n"
-        "Install one of:\n"
-        "  pip install pyrpl[qt-pyqt5]"
-        "  pip install pyrpl[qt-pyqt6]\n"
-        "  pip install pyrpl[qt-pyside6]\n"
-        "  pip install pyrpl[qt-pyside2]\n"
-    )
+from ._qt_compat import QtWidgets, HAS_QT
 
 from .widgets.pyrpl_widget import PyrplWidget
 from .memory import MemoryTree
@@ -257,7 +247,7 @@ class Pyrpl(object):
         gui = "gui" not in kwargs or kwargs["gui"]
         # get config file if None is specified
         if config is None:
-            if gui:
+            if gui and HAS_QT:
                 self.logger.info(
                     "Please select or create a configuration file in the file selector window!"
                 )
@@ -272,6 +262,11 @@ class Pyrpl(object):
                 )
                 if not isinstance(config, basestring):
                     config = config[0]
+            elif gui and not HAS_QT:
+                raise RuntimeError(
+                    "headless pyrpl requires an explicit config path; "
+                    "pass config= or install pyrpl[gui]"
+                )
             else:  # command line
                 configfiles = [
                     name for name in os.listdir(user_config_dir) if name.endswith(".yml")

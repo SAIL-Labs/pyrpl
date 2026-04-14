@@ -6,6 +6,7 @@ stub surface regardless of the dev environment's Qt availability. A few tests
 (marked) only run when Qt is actually absent.
 """
 import asyncio
+import importlib
 import sys
 import time
 
@@ -164,3 +165,35 @@ def test_headless_wait_raises_on_timeout(headless_async_utils):
     fut = async_utils.ensure_future(slow())
     with pytest.raises(TimeoutError):
         async_utils.wait(fut, timeout=0.1)
+
+
+# --- Pyrpl() headless-without-config raises clear error -----------------------
+
+def test_pyrpl_no_config_headless_raises_clear_error(monkeypatch):
+    """If Qt is absent and the user doesn't pass a config path, raise a
+    RuntimeError whose message includes `pyrpl[gui]`."""
+    import pyrpl
+    from pyrpl import _qt_compat
+
+    # Force stub mode so HAS_QT flips false
+    QtCore, QtWidgets, _ = _qt_compat._make_namespaces(force_stub=True)
+    monkeypatch.setattr(_qt_compat, "QtCore", QtCore)
+    monkeypatch.setattr(_qt_compat, "QtWidgets", QtWidgets)
+    monkeypatch.setattr(_qt_compat, "HAS_QT", False)
+
+    # Evict pyrpl.pyrpl so it reimports with HAS_QT=False
+    if "pyrpl.pyrpl" in sys.modules:
+        del sys.modules["pyrpl.pyrpl"]
+    if hasattr(pyrpl, "pyrpl"):
+        delattr(pyrpl, "pyrpl")
+
+    try:
+        from pyrpl.pyrpl import Pyrpl
+        with pytest.raises(RuntimeError, match=r"pyrpl\[gui\]"):
+            Pyrpl(config=None, gui=True)
+    finally:
+        # Clean up so later tests get a fresh real-Qt pyrpl.pyrpl
+        if "pyrpl.pyrpl" in sys.modules:
+            del sys.modules["pyrpl.pyrpl"]
+        if hasattr(pyrpl, "pyrpl"):
+            delattr(pyrpl, "pyrpl")
