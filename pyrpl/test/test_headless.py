@@ -5,12 +5,8 @@ Most tests call `_qt_compat._make_namespaces(force_stub=True)` to exercise the
 stub surface regardless of the dev environment's Qt availability. A few tests
 (marked) only run when Qt is actually absent.
 """
-import asyncio
-import importlib
-import sys
 import time
 
-import numpy as np
 import pytest
 
 
