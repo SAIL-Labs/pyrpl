@@ -5,6 +5,8 @@ Most tests call `_qt_compat._make_namespaces(force_stub=True)` to exercise the
 stub surface regardless of the dev environment's Qt availability. A few tests
 (marked) only run when Qt is actually absent.
 """
+import asyncio
+import sys
 import time
 
 import pytest
@@ -110,3 +112,55 @@ def test_stub_qeventloop_exec_raises():
     loop = QtCore.QEventLoop()
     with pytest.raises(RuntimeError):
         loop.exec_()
+
+
+# --- async_utils headless wait tests ------------------------------------------
+
+@pytest.fixture
+def headless_async_utils(monkeypatch):
+    """Reload async_utils with HAS_QT forced to False."""
+    import pyrpl
+    from pyrpl import _qt_compat
+    QtCore, QtWidgets, _ = _qt_compat._make_namespaces(force_stub=True)
+    monkeypatch.setattr(_qt_compat, "QtCore", QtCore)
+    monkeypatch.setattr(_qt_compat, "QtWidgets", QtWidgets)
+    monkeypatch.setattr(_qt_compat, "HAS_QT", False)
+    # Reimport async_utils so its module-level branches pick up the patched
+    # HAS_QT=False path. We must evict both the sys.modules entry AND the
+    # attribute on the `pyrpl` package, otherwise `from pyrpl import async_utils`
+    # returns the cached subpackage attribute set during the original import.
+    if "pyrpl.async_utils" in sys.modules:
+        del sys.modules["pyrpl.async_utils"]
+    if hasattr(pyrpl, "async_utils"):
+        delattr(pyrpl, "async_utils")
+    from pyrpl import async_utils
+    yield async_utils
+    # Cleanup: evict the patched async_utils so subsequent tests get a fresh
+    # real-Qt version.
+    if "pyrpl.async_utils" in sys.modules:
+        del sys.modules["pyrpl.async_utils"]
+    if hasattr(pyrpl, "async_utils"):
+        delattr(pyrpl, "async_utils")
+
+
+def test_headless_wait_returns_future_result(headless_async_utils):
+    async_utils = headless_async_utils
+
+    async def produce():
+        return 42
+
+    fut = async_utils.ensure_future(produce())
+    result = async_utils.wait(fut, timeout=1.0)
+    assert result == 42
+
+
+def test_headless_wait_raises_on_timeout(headless_async_utils):
+    async_utils = headless_async_utils
+
+    async def slow():
+        await asyncio.sleep(2.0)
+        return "never"
+
+    fut = async_utils.ensure_future(slow())
+    with pytest.raises(TimeoutError):
+        async_utils.wait(fut, timeout=0.1)
