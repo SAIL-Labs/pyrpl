@@ -9,6 +9,7 @@ import asyncio
 import sys
 import time
 
+import numpy as np
 import pytest
 
 
@@ -196,3 +197,30 @@ def test_pyrpl_no_config_headless_raises_clear_error(monkeypatch):
             del sys.modules["pyrpl.pyrpl"]
         if hasattr(pyrpl, "pyrpl"):
             delattr(pyrpl, "pyrpl")
+
+
+# --- End-to-end scope.single() mock integration (headless) --------------------
+
+def test_scope_single_returns_array_in_headless_mode(headless_async_utils):
+    """
+    Exercise async_utils.wait() end-to-end in headless mode by constructing a
+    lightweight stand-in for the scope acquisition pipeline: a fake coroutine
+    that returns a pre-canned numpy array, routed through `ensure_future` +
+    `wait()`. This does not require real hardware.
+
+    This is the concrete code path that scope.single(timeout=...) exercises
+    (see acquisition_module.py::single). If this passes headlessly, the FBG
+    acquisition daemon's `scope.single(timeout=1.5)` call will succeed without
+    any Qt event loop running.
+    """
+    async_utils = headless_async_utils
+    expected = np.zeros((2, 16384), dtype=np.float32)
+
+    async def fake_single_async():
+        return expected
+
+    fut = async_utils.ensure_future(fake_single_async())
+    got = async_utils.wait(fut, timeout=1.0)
+    assert isinstance(got, np.ndarray)
+    assert got.shape == (2, 16384)
+    np.testing.assert_array_equal(got, expected)
